@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bot développeur Roblox</title>
+<meta name="claude:search" content="Site en français d'un bot Discord pour les serveurs de création de jeux Roblox. On y essaie les vocales lock, on voit les protections, on cherche une commande et on suit l'installation. Grand ciel bleu avec un robot en briques, couleurs vives de jouet.">
+<meta name="description" content="Bot Discord en français : modération, anti-raid, anti-nuke, vocales lock et suivi de tes jeux Roblox.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231668e8'/%3E%3Cpath d='M8 6h5v4h6V6h5v4h2v16H6V10h2z' fill='%23ffc91f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#1668e8,#0c2b70);--sky2:light-dark(#4fa8ff,#1c4fae);--bg:light-dark(#fff,#0a1a3f);--ink:light-dark(#0d1b3d,#eef4ff);--soft:light-dark(#4a5878,#b3c3e6);--line:light-dark(#d5deef,#26407c);--panel:light-dark(#eaf1fd,#122a61);--sun:#ffc91f;--red:light-dark(#d92b2b,#ff6b6b);--on:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol{margin:0}
+h1,h2{font-weight:800;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(34px,4.6vw,52px)}h2{font-size:clamp(28px,3.6vw,42px)}h3{font-size:18px;font-weight:700}
+.band{padding-block:clamp(44px,6vw,84px);padding-inline:max(16px,5vw,calc((100vw - 1240px)/2))}
+.lead{margin-top:14px;max-width:62ch;color:var(--soft);font-size:17px}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:6px}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;border:0;border-radius:10px;font:700 16px/1.2 Rubik,sans-serif;text-decoration:none;cursor:pointer}
+.btn.main{background:var(--sun);color:#1b1500;box-shadow:0 5px 0 #c08f00}
+.btn.main:active{transform:translateY(4px);box-shadow:0 1px 0 #c08f00}
+.btn.ghost{background:#ffffff26;color:#fff}
+
+/* haut de page */
+nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px 22px;padding-block:10px;padding-inline:max(16px,5vw,calc((100vw - 1240px)/2));background:var(--sky);color:var(--on)}
+nav b{margin-right:auto;font-weight:800;font-size:18px}
+nav a{padding:10px 0;color:inherit;text-decoration:none;font-weight:500}
+nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:24px;padding-block:clamp(20px,3vw,44px) 0;background:linear-gradient(var(--sky),var(--sky2));color:var(--on);overflow:clip}
+.hero p{margin-top:16px;max-width:46ch;font-size:18px}
+.actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:26px}
+#etat{margin-top:18px;font-size:15px;min-height:1.5em}
+.hero svg{display:block;width:100%;height:auto;margin-bottom:-1px}
+
+/* vocale lock */
+.demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;margin-top:30px}
+.discord{padding:18px;border-radius:14px;background:#1f2229;color:#e8eaf0}
+.discord h3{margin-bottom:12px;color:#aab0bf;font-size:15px;font-weight:500}
+.voc{padding:10px 12px;border-radius:10px;background:#2a2e37}
+.voc+.voc{margin-top:10px}
+.voc strong{display:flex;align-items:center;gap:8px;font-weight:700}
+.voc ul{display:grid;gap:6px;margin-top:8px;padding:0 0 0 14px;list-style:none;min-height:32px}
+.voc li{display:flex;align-items:center;gap:9px}
+.voc li::before{content:"";width:26px;height:26px;border-radius:7px;background:var(--c)}
+.voc svg{width:18px;height:18px;flex:none}
+#chat{display:grid;gap:10px;align-content:start;min-height:170px}
+#chat>div{padding:12px 14px;border-radius:10px;background:#2a2e37}
+#chat em{font-style:normal;font-weight:700;color:#a9c7ff}
+#chat .rep{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.ok{background:#23844a;color:#fff}.no{background:#c93333;color:#fff}
+.demo button.join{width:100%;margin-top:16px;background:var(--sun);color:#1b1500}
+.demo button:disabled{opacity:.45;cursor:default}
+
+/* protections */
+.shield{background:var(--sky);color:var(--on)}
+.shield .lead{color:#dbe8ff}
+.prot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:0 44px;margin-top:26px}
+.prot label{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 18px;padding:16px 0;border-top:1px solid #ffffff40;cursor:pointer}
+.prot span{font-weight:700;font-size:18px}
+.prot small{grid-column:1;font-size:15px;color:#dbe8ff}
+.prot input{grid-area:1/2/3/3;appearance:none;width:58px;height:32px;margin:0;border-radius:16px;background:#0006;position:relative;cursor:pointer;transition:background .15s}
+.prot input::after{content:"";position:absolute;inset:4px auto 4px 4px;width:24px;border-radius:12px;background:#fff;transition:transform .15s}
+.prot input:checked{background:var(--sun)}.prot input:checked::after{transform:translateX(26px);background:#1b1500}
+
+/* roblox */
+.jeux{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,60px);align-items:start}
+.jeux ul{display:grid;padding:0;list-style:none}
+.jeux li{padding:14px 0;border-top:1px solid var(--line)}
+.jeux li:first-child{border:0;padding-top:0}
+.jeux li p{color:var(--soft)}
+.fiche{padding:22px;border-radius:14px;background:var(--panel)}
+.fiche dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}
+.fiche dt{font-size:14px;color:var(--soft)}.fiche dd{margin:2px 0 0;font-weight:700}
+.bar{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-top:8px}
+.bar i{height:20px;border-radius:4px;background:var(--line)}.bar i.f{background:var(--sun)}
+.note{margin-top:14px;font-size:14px;color:var(--soft)}
+
+/* commandes */
+.liste{background:var(--panel)}
+#cherche{width:100%;max-width:520px;height:52px;margin-top:22px;padding:0 16px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 16px Rubik,sans-serif}
+#cmds{columns:2;column-gap:48px;margin-top:28px}
+#cmds section{break-inside:avoid;margin-bottom:30px}
+#cmds dl{margin:8px 0 0}
+#cmds dt{padding-top:10px;border-top:1px solid var(--line);font-weight:700}
+#cmds dd{margin:0;padding-bottom:10px;color:var(--soft)}
+#cmds dd span{display:block;font-size:15px}#cmds dd span b{color:var(--ink);font-weight:500}
+.tag{margin-left:8px;padding:2px 8px;border-radius:6px;background:var(--sun);color:#1b1500;font-size:13px;font-weight:500}
+
+/* installation */
+.etapes{display:grid;gap:0;margin-top:26px;padding:0;list-style:none;counter-reset:e}
+.etapes li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 20px;padding:20px 0;border-top:1px solid var(--line);counter-increment:e}
+.etapes li::before{content:counter(e);grid-row:span 2;font-size:44px;font-weight:800;line-height:1;color:var(--sky2)}
+.etapes p{max-width:68ch;color:var(--soft)}
+code{padding:2px 6px;border-radius:5px;background:var(--panel);color:var(--ink);font:500 15px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+footer{padding-block:34px;background:var(--sky);color:var(--on)}
+footer p+p{margin-top:6px;color:#dbe8ff;font-size:15px}
+
+@media(max-width:860px){
+ .hero,.demo,.jeux{grid-template-columns:minmax(0,1fr)}
+ #cmds{columns:1}
+ nav{flex-wrap:wrap}nav b{width:100%}nav a{padding:4px 0 8px;font-size:15px}
+ .hero svg{max-width:560px;margin-inline:auto}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav aria-label="Navigation">
+  <b id="nom">Bot développeur Roblox</b>
+  <a href="#vocales">Vocales</a><a href="#protections">Protections</a><a href="#roblox">Roblox</a><a href="#commandes">Commandes</a>
+</nav>
+
+<header class="band hero">
+  <div>
+    <h1>Il garde ton serveur pendant que tu crées tes jeux Roblox</h1>
+    <p>Un bot Discord en français : modération, anti-raid, vocales privées et suivi de tes projets, de la première idée à la publication.</p>
+    <div class="actions">
+      <a class="btn main" id="inviter" href="#installer">Installer le bot</a>
+      <a class="btn ghost" href="#commandes">Voir les commandes</a>
+    </div>
+    <p id="etat" role="status"></p>
+  </div>
+  <svg id="robot" viewBox="0 0 640 560" role="img" aria-label="Un robot en briques qui garde une porte fermée par un cadenas"></svg>
+</header>
+
+<main>
+<section class="band" id="vocales">
+  <h2>Ta vocale, tes invités</h2>
+  <p class="lead">Tape <code>/lock vocale</code>. Celui qui entre est déplacé dans une autre vocale et sa demande arrive dans ton chat. Essaie :</p>
+  <div class="demo">
+    <div class="discord">
+      <h3>Salons vocaux</h3>
+      <div class="voc"><strong><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5 8V5.5a4 4 0 0 1 8 0V8" fill="none" stroke="#ffc91f" stroke-width="2.2"/><rect x="3" y="8" width="12" height="8.5" rx="2" fill="#ffc91f"/></svg>Équipe Obby</strong><ul id="v1"></ul></div>
+      <div class="voc"><strong>Détente</strong><ul id="v2"></ul></div>
+      <button class="join" id="entrer" type="button">Zoé entre dans « Équipe Obby »</button>
+    </div>
+    <div class="discord">
+      <h3>Chat de la vocale « Équipe Obby »</h3>
+      <div id="chat" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band shield" id="protections">
+  <h2>Sept protections, un bouton chacune</h2>
+  <p class="lead">La commande <code>/protections</code> montre ce qui est actif et te laisse tout changer. Seul le propriétaire du serveur peut couper l'anti-nuke.</p>
+  <div class="prot" id="prot"></div>
+</section>
+
+<section class="band" id="roblox">
+  <div class="jeux">
+    <div>
+      <h2>Fait pour les studios Roblox</h2>
+      <ul style="margin-top:26px">
+        <li><h3>Projets</h3><p>Une fiche par jeu : équipe, statut, avancement et bugs ouverts.</p></li>
+        <li><h3>Bugs et suggestions</h3><p>Un formulaire simple, des votes, et un statut que l'équipe met à jour.</p></li>
+        <li><h3>Recrutement et showcase</h3><p>Trouve un scripteur ou un builder, montre ta création et les outils IA utilisés.</p></li>
+        <li><h3>Stats d'un jeu</h3><p>Joueurs en ligne, visites et likes à partir du lien Roblox.</p></li>
+        <li><h3>Assistant IA, en option</h3><p>Il aide sur Roblox Studio et écrit du Luau. Il faut une clé API payante.</p></li>
+      </ul>
+    </div>
+    <div>
+      <div class="fiche">
+        <h3>Obby des nuages</h3>
+        <p class="note" style="margin-top:6px">Grimpe de nuage en nuage sans tomber.</p>
+        <dl>
+          <div><dt>Statut</dt><dd>En test</dd></div>
+          <div><dt>Bugs ouverts</dt><dd>2</dd></div>
+          <div><dt>Équipe</dt><dd>Léo, Zoé, Sami</dd></div>
+          <div><dt>Avancement</dt><dd>70 %</dd></div>
+        </dl>
+        <div class="bar" id="bar" aria-hidden="true"></div>
+      </div>
+      <p class="note">Exemple de fiche créée avec <code>/projet creer</code>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band liste" id="commandes">
+  <h2>Toutes les commandes</h2>
+  <input id="cherche" type="search" placeholder="Chercher : mute, vocale, rôle…" aria-label="Chercher une commande" autocomplete="off">
+  <div id="cmds"></div>
+  <p id="vide" hidden>Aucune commande trouvée.</p>
+</section>
+
+<section class="band" id="installer">
+  <h2>Prêt en quatre étapes</h2>
+  <ol class="etapes">
+    <li><h3>Invite le bot</h3><p>Ajoute-le à ton serveur, puis place son rôle tout en haut de la liste dans Paramètres du serveur, Rôles.</p></li>
+    <li><h3>Choisis tes salons</h3><p><code>/config salon</code> pour les logs, la bienvenue, les bugs, le showcase…</p></li>
+    <li><h3>Règle les rôles</h3><p><code>/config role</code> pour le rôle donné à chaque arrivée. Pour les membres déjà là : <code>/roleall</code>.</p></li>
+    <li><h3>Vérifie les protections</h3><p><code>/protections</code> te dit ce qui est actif et s'il manque une permission au bot.</p></li>
+  </ol>
+</section>
+</main>
+
+<footer class="band">
+  <p><strong>Bot développeur Roblox</strong></p>
+  <p>Projet indépendant, non affilié à Roblox Corporation ni à Discord.</p>
+</footer>
+
+<script src="commandes.js"></script>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const net = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+// ----- Robot en briques (vue isométrique) -----
+const U = 23, OX = 318, OY = 356;
+const pt = (x, y, z) => [OX + (x - y) * U * .866, OY + (x + y) * U * .5 - z * U];
+const poly = (pts, c) => `<polygon points="${pts.map((p) => pt(...p).map((n) => n.toFixed(1)).join()).join(' ')}" fill="${c}" stroke="${c}" stroke-width=".7"/>`;
+const TON = {
+  jaune: ['#ffd84d', '#f5b400', '#c98e00'], rouge: ['#ff6a5c', '#e23b2e', '#a92318'], blanc: ['#fff', '#d9e2f2', '#aebbd4'],
+  gris: ['#8d9bb8', '#64738f', '#465270'], nuit: ['#3b4a6d', '#26324f', '#182138'], sol: ['#7cc4ff', '#3d8fe6', '#2a6fc0'],
+};
+// Une brique : coin (x,y,z), taille (l,p,h), plots sur le dessus si demandé.
+const brique = (x, y, z, l, p, h, ton, plots = true) => {
+  const [haut, gauche, droite] = TON[ton], X = x + l, Y = y + p, Z = z + h;
+  let s = poly([[x, Y, z], [X, Y, z], [X, Y, Z], [x, Y, Z]], gauche) + poly([[X, y, z], [X, Y, z], [X, Y, Z], [X, y, Z]], droite)
+    + poly([[x, y, Z], [X, y, Z], [X, Y, Z], [x, Y, Z]], haut);
+  if (plots) for (let i = x + .5; i < X; i++) for (let j = y + .5; j < Y; j++) {
+    const [cx, cy] = pt(i, j, Z), r = U * .33;
+    s += `<path d="M${cx - r} ${cy - 5}v5a${r} ${r * .55} 0 0 0 ${2 * r} 0v-5z" fill="${gauche}"/><ellipse cx="${cx}" cy="${cy - 5}" rx="${r}" ry="${r * .55}" fill="${haut}"/>`;
+  }
+  return s;
+};
+const nuage = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})" fill="#fff" opacity=".9"><rect x="0" y="22" width="120" height="26" rx="6"/><rect x="22" y="4" width="46" height="26" rx="6"/><rect x="62" y="12" width="38" height="20" rx="6"/></g>`;
+const face = (x, z, l, h, c) => poly([[x, 3, z], [x + l, 3, z], [x + l, 3, z + h], [x, 3, z + h]], c); // dessin sur l'avant du robot
+$('robot').innerHTML = nuage(20, 70, 1) + nuage(486, 34, 1.15) + nuage(520, 190, .6)
+  + brique(-7, -5, -1.2, 14, 13, 1.2, 'sol')
+  // tour et porte, au fond
+  + brique(-6, -4, 0, 2, 3, 7, 'blanc') + brique(-4, -4, 0, 4, 2, 5.4, 'gris', false) + brique(-4, -4, 5.4, 4, 3, 1.6, 'blanc') + brique(0, -4, 0, 2, 3, 7, 'blanc')
+  + brique(-6, -4, 7, 8, 3, 1, 'rouge')
+  // robot
+  + `<ellipse cx="${pt(2, 4, 0)[0]}" cy="${pt(2, 4, 0)[1]}" rx="104" ry="50" fill="#0b2a66" opacity=".28"/>`
+  + brique(0, 1, 0, 1.7, 2, 2.6, 'nuit', false) + brique(2.3, 1, 0, 1.7, 2, 2.6, 'nuit', false)
+  + brique(-1.5, 1, 3, 1.5, 2, 3.4, 'rouge') + brique(0, 1, 2.6, 4, 2, 4, 'jaune', false)
+  + face(1.05, 3.6, 1.9, 1.7, '#1668e8')
+  + brique(4, 1, 3, 1.5, 2, 3.4, 'rouge') + brique(.5, 1, 6.6, 3, 2, 2.6, 'blanc')
+  + face(.85, 7.2, 2.3, 1.4, '#182138') + face(1.15, 7.7, .5, .55, '#ffc91f') + face(2.35, 7.7, .5, .55, '#ffc91f')
+  // cadenas sur le torse et caisses de construction
+  + (([x, y]) => `<g transform="translate(${x} ${y}) skewY(30)"><path d="M-7 -4v-5a7 7 0 0 1 14 0v5" fill="none" stroke="#fff" stroke-width="4"/><rect x="-11" y="-4" width="22" height="17" rx="3" fill="#fff"/><circle cy="4" r="3" fill="#1668e8"/></g>`)(pt(2, 3, 4.3))
+  + brique(-5, 4, 0, 2, 2, 1.2, 'jaune') + brique(-4, 6, 0, 3, 1, 1.2, 'rouge') + brique(5, 5, 0, 1, 2, 1.2, 'blanc');
+
+// ----- Démo de la vocale lock -----
+const GENS = { Léo: '#ffc91f', Sami: '#ff6a5c', Zoé: '#7cc4ff' };
+let etat = { v1: ['Léo', 'Sami'], v2: [], chat: ['Léo a lock la vocale.'], demande: false, acces: false };
+const dessiner = () => {
+  for (const v of ['v1', 'v2']) $(v).innerHTML = etat[v].map((g) => `<li style="--c:${GENS[g]}">${g}</li>`).join('');
+  $('chat').innerHTML = etat.chat.map((t) => `<div>${t}</div>`).join('')
+    + (etat.demande ? '<div><em>Zoé</em> demande à rejoindre la vocale.<div class="rep"><button class="ok" id="oui" type="button">Accepter</button><button class="no" id="non" type="button">Refuser</button></div></div>' : '');
+  $('entrer').disabled = etat.demande;
+  $('entrer').textContent = etat.acces ? 'Recommencer' : 'Zoé entre dans « Équipe Obby »';
+};
+const repondre = (oui) => {
+  etat = { ...etat, demande: false, acces: oui, v1: oui ? ['Léo', 'Sami', 'Zoé'] : ['Léo', 'Sami'], v2: oui ? [] : ['Zoé'],
+    chat: [...etat.chat.slice(0, 1), oui ? '<em>Zoé</em> est acceptée : le bot la ramène dans la vocale.' : '<em>Zoé</em> est refusée : elle reste dans « Détente ».'] };
+  dessiner();
+};
+$('entrer').addEventListener('click', () => {
+  etat = etat.acces
+    ? { v1: ['Léo', 'Sami'], v2: [], chat: etat.chat.slice(0, 1), demande: false, acces: false }
+    : { ...etat, v2: ['Zoé'], chat: etat.chat.slice(0, 1), demande: true };
+  dessiner();
+});
+$('chat').addEventListener('click', (e) => { if (e.target.id === 'oui') repondre(true); if (e.target.id === 'non') repondre(false); });
+dessiner();
+
+// ----- Protections, avancement, commandes -----
+$('prot').innerHTML = window.PROTECTIONS.map((p, i) =>
+  `<label for="p${i}"><span>${net(p.nom)}</span><small>${net(p.description)}</small><input type="checkbox" role="switch" id="p${i}" checked></label>`).join('');
+$('bar').innerHTML = Array.from({ length: 10 }, (_, i) => `<i class="${i < 7 ? 'f' : ''}"></i>`).join('');
+
+const simple = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const lister = () => {
+  const mots = simple($('cherche').value).replace('/', '').split(/\s+/).filter(Boolean);
+  const html = window.COMMANDES.map(({ titre, commandes }) => {
+    const gardees = commandes.filter((c) => {
+      const tout = simple([c.nom, c.description, ...c.sous.flatMap((s) => [s.nom, s.description])].join(' '));
+      return mots.every((m) => tout.includes(m));
+    });
+    return gardees.length ? `<section><h3>${net(titre)}</h3><dl>${gardees.map((c) => `<dt>/${net(c.nom)}${c.staff ? '<span class="tag">staff</span>' : ''}</dt><dd>${net(c.description)}${c.sous.map((s) => `<span><b>${net(s.nom)}</b> : ${net(s.description)}</span>`).join('')}</dd>`).join('')}</dl></section>` : '';
+  }).join('');
+  $('cmds').innerHTML = html;
+  $('vide').hidden = Boolean(html);
+};
+$('cherche').addEventListener('input', lister);
+lister();
+
+// ----- Lien avec le vrai bot (quand il héberge ce site) -----
+if (location.protocol.startsWith('http')) fetch('api/bot').then((r) => (r.ok ? r.json() : null)).then((bot) => {
+  if (!bot?.enLigne) return;
+  $('nom').textContent = bot.nom;
+  $('etat').textContent = `En ligne sur ${bot.serveurs} serveur${bot.serveurs > 1 ? 's' : ''} Discord`;
+  if (bot.invitation?.startsWith('https://discord.com/')) {
+    $('inviter').href = bot.invitation;
+    $('inviter').textContent = 'Ajouter à Discord';
+  }
+}).catch(() => {});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "bot-developpeur-roblox",
+  "version": "1.0.0",
+  "description": "Bot Discord de modération et de gestion d'un serveur de développement de jeux Roblox",
+  "type": "module",
+  "private": true,
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/index.js",
+    "test": "node --disable-warning=ExperimentalWarning --test \"tests/*.test.js\"",
+    "site": "node --disable-warning=ExperimentalWarning scripts/generer-site.js"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "discord.js": "^14.29.0"
+  }
+}
