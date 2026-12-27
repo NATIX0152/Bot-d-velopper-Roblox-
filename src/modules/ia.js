@@ -1,5 +1,6 @@
-// Assistant IA Roblox (optionnel : actif seulement si les 3 lignes IA du .env sont remplies).
+// Assistant IA Roblox (optionnel : voir les lignes IA du .env).
 import Anthropic from '@anthropic-ai/sdk';
+import OpenAI from 'openai';
 import { ecrire, jour, lireUn } from '../bdd.js';
 import { ErreurUtilisateur } from '../outils.js';
 
@@ -12,15 +13,51 @@ Quand tu donnes un script, mets-le dans un bloc \`\`\`lua, dis où le placer dan
 N'aide pas à créer des cheats, des exploits ou des arnaques. Évite les tableaux Markdown, Discord ne les affiche pas.`;
 
 const modele = process.env.IA_MODELE?.trim();
-const cle = process.env.ANTHROPIC_API_KEY?.trim();
+// Une seule clé suffit : Claude (ANTHROPIC_API_KEY) ou ChatGPT (OPENAI_API_KEY).
+const cleClaude = process.env.ANTHROPIC_API_KEY?.trim();
+const cleOpenAI = process.env.OPENAI_API_KEY?.trim();
 const LIMITE = Math.max(1, Number.parseInt(process.env.IA_LIMITE_PAR_JOUR, 10) || 10);
 
 // L'IA ne marche que sur UN serveur : sinon, n'importe qui pourrait inviter le bot ailleurs et dépenser ton crédit.
 const serveurIA = process.env.IA_SERVEUR_ID?.trim();
 
-export const iaActive = Boolean(modele && cle && serveurIA);
+export const iaActive = Boolean(modele && (cleClaude || cleOpenAI) && serveurIA);
 export const iaDisponible = (serveurId) => iaActive && serveurId === serveurIA;
-const client = iaActive ? new Anthropic({ apiKey: cle, timeout: 5 * 60_000, maxRetries: 1 }) : null;
+const OPTIONS = { timeout: 5 * 60_000, maxRetries: 1 };
+
+/** Chaque fonction renvoie { texte, refus, coupe }. */
+async function demanderClaude(question) {
+  const client = new Anthropic({ apiKey: cleClaude, ...OPTIONS });
+  const reponse = await client.beta.messages.create({
+    model: modele,
+    max_tokens: 16_000,
+    system: CONSIGNES,
+    output_config: { effort: 'medium' },
+    messages: [{ role: 'user', content: question }],
+    // Si le modèle décline à tort une question, l'API réessaie avec un autre modèle (indisponible sur les Haiku).
+    ...(modele.includes('haiku') ? {} : { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }),
+  });
+  return {
+    texte: reponse.content.filter((bloc) => bloc.type === 'text').map((bloc) => bloc.text).join(''),
+    refus: reponse.stop_reason === 'refusal',
+    coupe: reponse.stop_reason === 'max_tokens',
+  };
+}
+
+async function demanderOpenAI(question) {
+  const client = new OpenAI({ apiKey: cleOpenAI, ...OPTIONS });
+  const reponse = await client.chat.completions.create({
+    model: modele,
+    max_completion_tokens: 16_000,
+    messages: [{ role: 'system', content: CONSIGNES }, { role: 'user', content: question }],
+  });
+  const [choix] = reponse.choices;
+  return {
+    texte: choix.message.content ?? '',
+    refus: Boolean(choix.message.refusal) || choix.finish_reason === 'content_filter',
+    coupe: choix.finish_reason === 'length',
+  };
+}
 
 /** Réserve une question ; renvoie le nombre restant, ou null si la limite est atteinte. */
 export function reserverQuestion(serveurId, membreId) {
@@ -38,26 +75,20 @@ export const rendreQuestion = (serveurId, membreId) =>
 export async function demanderIA(question) {
   let reponse;
   try {
-    reponse = await client.beta.messages.create({
-      model: modele,
-      max_tokens: 16_000,
-      system: CONSIGNES,
-      output_config: { effort: 'medium' },
-      messages: [{ role: 'user', content: question }],
-      // Si le modèle décline à tort une question, l'API réessaie avec un autre modèle (indisponible sur les Haiku).
-      ...(modele.includes('haiku') ? {} : { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }),
-    });
+    reponse = await (cleClaude ? demanderClaude : demanderOpenAI)(question);
   } catch (erreur) {
     console.error('Assistant IA :', erreur.message);
-    if (erreur instanceof Anthropic.AuthenticationError) throw new ErreurUtilisateur('❌ La clé API de l\'assistant IA est invalide. Préviens un admin.');
-    if (erreur instanceof Anthropic.NotFoundError) throw new ErreurUtilisateur('❌ Le modèle indiqué dans IA_MODELE n\'existe pas. Préviens un admin.');
-    if (erreur instanceof Anthropic.RateLimitError) throw new ErreurUtilisateur('⏳ L\'assistant IA est très demandé, réessaie dans une minute.');
+    const { status, code } = erreur;
+    if (status === 401) throw new ErreurUtilisateur('❌ La clé API de l\'assistant IA est invalide. Préviens un admin.');
+    if (status === 404) throw new ErreurUtilisateur('❌ Le modèle indiqué dans IA_MODELE n\'existe pas. Préviens un admin.');
+    if (code === 'insufficient_quota') throw new ErreurUtilisateur('💳 Il n\'y a plus de crédit sur le compte de l\'IA. Préviens un admin.');
+    if (status === 429) throw new ErreurUtilisateur('⏳ L\'assistant IA est très demandé, réessaie dans une minute.');
     throw new ErreurUtilisateur('❌ L\'assistant IA ne répond pas pour le moment.');
   }
-  if (reponse.stop_reason === 'refusal') throw new ErreurUtilisateur('🚫 L\'assistant IA ne peut pas répondre à cette question.');
-  const texte = reponse.content.filter((bloc) => bloc.type === 'text').map((bloc) => bloc.text).join('').trim();
+  if (reponse.refus) throw new ErreurUtilisateur('🚫 L\'assistant IA ne peut pas répondre à cette question.');
+  const texte = reponse.texte.trim();
   if (!texte) throw new ErreurUtilisateur('❌ L\'assistant IA n\'a rien répondu. Reformule ta question.');
-  return reponse.stop_reason === 'max_tokens' ? `${texte}\n\n*(réponse coupée car trop longue)*` : texte;
+  return reponse.coupe ? `${texte}\n\n*(réponse coupée car trop longue)*` : texte;
 }
 
 /** Coupe une longue réponse en messages Discord sans casser les blocs de code. */
