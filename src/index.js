@@ -9,6 +9,7 @@ import { surJournalAudit } from './modules/antinuke.js';
 import { controlerArrivee } from './modules/antiraid.js';
 import { controlerMessage } from './modules/automod.js';
 import { iaActive, iaDisponible } from './modules/ia.js';
+import { repondreMention } from './modules/mention.js';
 import { donnerRoleAuto } from './modules/roles.js';
 import { compterMessage, demarrerSessions, enregistrerSessions, suivreVocal } from './modules/stats.js';
 import { deverrouiller, surChangementVocal, synchroniserVocaux } from './modules/vocal.js';
@@ -60,7 +61,9 @@ sur(Events.InteractionCreate, gererInteraction);
 
 sur(Events.MessageCreate, async (message) => {
   if (!message.inGuild() || message.author.bot || message.system) return;
-  if (!await controlerMessage(message)) compterMessage(message);
+  if (await controlerMessage(message)) return;
+  compterMessage(message);
+  await repondreMention(message);
 });
 sur(Events.MessageUpdate, async (ancien, nouveau) => {
   if (nouveau.partial || ancien.content === nouveau.content) return;

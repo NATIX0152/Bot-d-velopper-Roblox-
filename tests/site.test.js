@@ -4,6 +4,9 @@ import { test } from 'node:test';
 import { FICHIER, contenuSite } from '../scripts/generer-site.js';
 import { demarrerAntiVeille, demarrerSite } from '../src/web.js';
 
+// L'outil de test de Node plante parfois si le code testé affiche du texte.
+console.log = () => {};
+
 test('la liste des commandes du site est à jour (sinon : npm run site)', () => {
   assert.equal(readFileSync(FICHIER, 'utf8'), contenuSite());
 });

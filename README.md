@@ -62,7 +62,7 @@ Ne lance pas le bot à deux endroits en même temps : il répondrait en double.
 
 ## Activer l'assistant IA
 
-Remplis une clé (`ANTHROPIC_API_KEY` pour Claude ou `OPENAI_API_KEY` pour OpenAI), `IA_MODELE` et `IA_SERVEUR_ID` (voir `.env.example`), puis redémarre. L'API est payante à l'usage. `/ia` ne marche que sur le serveur indiqué.
+Remplis une clé (`ANTHROPIC_API_KEY` pour Claude ou `OPENAI_API_KEY` pour OpenAI), `IA_MODELE` et `IA_SERVEUR_ID` (voir `.env.example`), puis redémarre. L'API est payante à l'usage. L'IA répond à `/ia` et quand on ping le bot, seulement sur le serveur indiqué.
 
 ## Modifier le code
 
