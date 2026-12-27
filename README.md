@@ -46,7 +46,7 @@ Ne lance pas le bot à deux endroits en même temps : il répondrait en double.
 
 ## 3. Régler le serveur
 
-1. Invite le bot avec le bouton du site, ou avec le lien affiché dans les logs au démarrage.
+1. Invite le bot avec le bouton du site, ou avec le lien affiché dans les logs au démarrage. Il demande la permission **Administrateur** : garde bien ton token secret.
 2. Dans **Paramètres du serveur > Rôles**, place le rôle du bot **tout en haut**. Sinon l'anti-nuke et les sanctions ne marchent pas sur les rôles au-dessus.
 3. `/config salon` : logs, bienvenue, bugs, suggestions…
 4. `/config role` : rôle automatique, rôle Membre (règlement), rôle Staff.

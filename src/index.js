@@ -42,10 +42,7 @@ const installerCommandes = (serveur) => serveur.commands.set([...commandes.value
 
 const lienInvitation = () => client.generateInvite({
   scopes: [OAuth2Scopes.Bot, OAuth2Scopes.ApplicationsCommands],
-  permissions: [
-    'ViewChannel', 'ViewAuditLog', 'SendMessages', 'EmbedLinks', 'AttachFiles', 'ReadMessageHistory', 'AddReactions',
-    'ManageMessages', 'ManageChannels', 'ManageRoles', 'KickMembers', 'BanMembers', 'ModerateMembers', 'Connect', 'MoveMembers',
-  ],
+  permissions: ['Administrator'],
 });
 
 client.once(Events.ClientReady, async () => {
